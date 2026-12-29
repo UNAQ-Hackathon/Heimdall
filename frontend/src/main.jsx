@@ -11,9 +11,6 @@ import './styles/global.css';
 import App from './App.jsx';
 import { AppProvider } from './context/AppContext.jsx';
 import { SoundProvider } from './context/SoundContext.jsx';
-import nasaLogo from '../../docs/assets/nasa-logo.png';
-
-document.getElementById('app-icon').href = nasaLogo;
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
