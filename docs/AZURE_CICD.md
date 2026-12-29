@@ -9,7 +9,7 @@ Tests and deployments live in separate workflows. Deployments only run in the **
 | `main_heimdall-analytics-uaq.yml` | Pushes to `main` that touch `analytics/` or `PredictorFireHazard-main/` | Deploys analytics to App Service |
 | `azure-static-web-apps-lively-river-0744b331e.yml` | Every push to `main`, and pull requests from branches in the same repository | Deploys the frontend to Static Web Apps |
 
-A deployment does not wait for `ci-cd.yml`, so check that the pull request is green before merging. The API and analytics workflows can also be started by hand from the Actions tab.
+A deployment does not wait for `ci-cd.yml`, so check that the pull request is green before merging. The API and analytics workflows can also be started by hand from the Actions tab, as can `ci-cd.yml`.
 
 ## 1. Secrets
 
@@ -20,18 +20,9 @@ Azure created these when each app was connected to the repository. They are stor
 
 `VITE_API_URL` is set in the Static Web Apps workflow.
 
-## 2. Azure App Service Setup (3 Linux Web Apps)
+## 2. Azure App Service Setup (2 Linux Web Apps)
 
-### A. Frontend (`heimdall-frontend`)
-
-- **Runtime stack:** Node 22 LTS (Linux)
-- **Startup command:** *(leave default; runs `npm start` → `node server.mjs`)*
-- **Health check path:** `/healthz`
-- **App settings:**
-  - `SCM_DO_BUILD_DURING_DEPLOYMENT=false` (zero external runtime dependencies)
-- **Package contents:** Built `dist/` + [`deploy/azure/frontend/server.mjs`](../deploy/azure/frontend/server.mjs) (SPA fallback to `index.html`, immutable `/assets/` cache headers, `.glb` MIME type).
-
-### B. REST API (`heimdall-api`)
+### A. REST API (`heimdall-uaq`)
 
 - **Runtime stack:** Node 22 LTS (Linux)
 - **Startup command:** *(leave default; runs `npm start` → `node src/server.js`)*
@@ -41,11 +32,10 @@ Azure created these when each app was connected to the repository. They are stor
   - `SCM_DO_BUILD_DURING_DEPLOYMENT=false` (production `node_modules` are packaged during CI)
   - `MONGODB_URI=<your-mongodb-atlas-uri>`
   - `ANALYTICS_API_URL=https://<your-analytics-app>.azurewebsites.net`
-  - `CORS_ORIGIN=https://<your-frontend-app>.azurewebsites.net`
+  - `CORS_ORIGIN=https://<your-static-web-app-domain>`
   - `DEVIN_API_KEY=<key>` (and/or `GEMINI_API_KEY=<key>` as configured)
-- **Package contents:** `api/src`, `api/public`, `api/node_modules`, and `data/processed/psi-investigations.json`.
 
-### C. Analytics Engine (`heimdall-analytics`)
+### B. Analytics Engine (`heimdall-analytics-uaq`)
 
 - **Runtime stack:** Python 3.12 (Linux)
 - **Startup command:**
@@ -57,10 +47,11 @@ Azure created these when each app was connected to the repository. They are stor
   - `ENV=production`
   - `WEBSITES_PORT=8000`
   - `SCM_DO_BUILD_DURING_DEPLOYMENT=true` (installs `requirements.txt` via Oryx during deployment)
-  - `CORS_ORIGINS=https://<your-api-app>.azurewebsites.net,https://<your-frontend-app>.azurewebsites.net`
-- **Package contents:** `analytics/app`, `analytics/firehazr`, `analytics/requirements.txt`, and `PredictorFireHazard-main/Sensibilidad de gases/knn` (including `resultados/modelo.json` and `resumen.json`).
+  - `CORS_ORIGINS=https://<your-api-app>.azurewebsites.net,https://<your-static-web-app-domain>`
 
-## 3. Testing Packaging Locally
+## 3. Manual Packaging
+
+GitHub Actions does not use this script. It builds the archives for a manual App Service deployment.
 
 ```bash
 cd frontend && npm run build && cd ..
