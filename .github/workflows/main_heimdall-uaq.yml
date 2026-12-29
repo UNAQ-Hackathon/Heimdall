@@ -9,11 +9,13 @@ on:
       - 'main'
     paths:
       - 'api/**'
+      - 'data/processed/**'
       - '.github/workflows/main_heimdall-uaq.yml'
   workflow_dispatch:
 
 jobs:
   build:
+    if: github.repository_owner == 'UNAQ-Hackathon'
     runs-on: ubuntu-latest
     permissions:
       contents: read # This is required for actions/checkout

@@ -56,7 +56,7 @@ See `api/.env.example` for the annotated template.
 | `heimdall-uaq` (Node API) | `.github/workflows/main_heimdall-uaq.yml` | `api/` **plus** `data/processed` copied to `api/data/processed/` before artifact upload |
 | `heimdall-analytics-uaq` (FastAPI) | `.github/workflows/main_heimdall-analytics-uaq.yml` | `analytics/` + model artifacts |
 | frontend | `azure-static-web-apps-lively-river-0744b331e.yml` | `frontend` build |
-| all three | `ci-cd.yml` | tests + package via `deploy/azure/package.sh`, deploy on `main` in `UNAQ-Hackathon` |
+| all three | `ci-cd.yml` | tests only, no deployment |
 
 ### Critical packaging detail
 
@@ -71,8 +71,8 @@ it exists only inside the CI artifact.
 ### Secrets
 
 Store provider keys (`GEMINI_API_KEY`, `OPENAI_COMPAT_API_KEY`) in Azure App
-Settings / GitHub secrets — never in the repo or frontend env. Azure publish
-profiles are documented in [AZURE_CICD.md](AZURE_CICD.md).
+Settings / GitHub secrets — never in the repo or frontend env. Azure deployment
+secrets are documented in [AZURE_CICD.md](AZURE_CICD.md).
 
 ## Production behavior under quota exhaustion
 
