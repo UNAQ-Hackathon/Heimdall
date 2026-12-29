@@ -11,7 +11,10 @@ on:
 
 jobs:
   build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: >-
+      github.repository_owner == 'UNAQ-Hackathon' &&
+      (github.event_name == 'push' ||
+        (github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
@@ -36,7 +39,10 @@ jobs:
           VITE_API_URL: https://heimdall-uaq-cnbjgjezfdbua2c5.eastus2-01.azurewebsites.net/api
 
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: >-
+      github.repository_owner == 'UNAQ-Hackathon' &&
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     steps:
